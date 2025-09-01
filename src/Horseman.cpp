@@ -108,7 +108,7 @@ void Horseman::ProcessHit(RE::Actor* victim, RE::HitData& hitData) {
 }
 
 void Horseman::MoveSpeedPatch() {
-    auto hook = REL::Relocation<std::uintptr_t>(RE::Offset::Actor::ComputeMovementType, 0x51);
+    auto hook = REL::Relocation<std::uintptr_t>(RE::Offset::Actor::ComputeMovementType, 0x1A);
     REL::make_pattern<"E8">().match_or_fail(hook.address());
 
     // TRAMPOLINE: 14
@@ -171,8 +171,17 @@ void Horseman::UpdateJouster() {
         RE::NiPointer<RE::Actor> playerMount;
         if (player->IsOnMount()) {
             logger::info("[Jouster] Adding Jouster spell to player's mount");
-            player->GetMount(playerMount);
-            playerMount.get()->AddSpell(chargeSpell);
+            if (player->GetMount(playerMount)) {  // Add check for GetMount return value
+                if (playerMount) {
+                    playerMount->AddSpell(chargeSpell);
+                }
+                else {
+                    logger::warn("[Jouster] Failed to retrieve player's mount.");
+                }
+            }
+            else {
+                logger::warn("[Jouster] GetMount returned false.");
+            }
         }
     }
 }
@@ -208,12 +217,26 @@ void Horseman::ProcessEvent(RE::BSTEventSink<RE::BSAnimationGraphEvent>* a_sink,
         RE::NiPointer<RE::Actor> playerMount;
         if (a_event->tag == "tailHorseMount") {
             logger::info("[Jouster] Adding Jouster spell to player's mount");
-            player->GetMount(playerMount);
-            playerMount.get()->AddSpell(chargeSpell);
+            if (player->GetMount(playerMount)) { // Add check for GetMount return value
+                if (playerMount) {
+                    playerMount->AddSpell(chargeSpell);
+                } else {
+                    logger::warn("[Jouster] Failed to retrieve player's mount.");
+                }
+            } else {
+                logger::warn("[Jouster] GetMount returned false.");
+            }
         } else if (a_event->tag == "tailHorseDismount") {
             logger::info("[Jouster] Removing Jouster spell from player's mount");
-            player->GetMount(playerMount);
-            playerMount.get()->RemoveSpell(chargeSpell);
+            if (player->GetMount(playerMount)) { // Add check for GetMount return value
+                if (playerMount) {
+                    playerMount->RemoveSpell(chargeSpell);
+                } else {
+                    logger::warn("[Jouster] Failed to retrieve player's mount.");
+                }
+            } else {
+                logger::warn("[Jouster] GetMount returned false.");
+            }
         }
     }
 }

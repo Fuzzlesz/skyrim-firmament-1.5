@@ -187,17 +187,17 @@ bool Philosophy::ReadBookContainer::thunk(RE::TESObjectBOOK* a1, RE::PlayerChara
 }
 
 void Philosophy::ReadBookInventory::Install() {
-    REL::Relocation<std::uintptr_t> target{REL::ID(51870), 0x1A7};
+    REL::Relocation<std::uintptr_t> target{REL::ID(50991), 0x1AD};                              // 14088FA00
     stl::write_thunk_call<ReadBookInventory>(target.address());
 }
 
 void Philosophy::ReadBookReference::Install() {
-    REL::Relocation<std::uintptr_t> target{REL::ID(51053), 0x231};
+    REL::Relocation<std::uintptr_t> target{REL::ID(50122), 0x22D};                              // 1408582E0
     stl::write_thunk_call<ReadBookReference>(target.address());
 }
 
 void Philosophy::ReadBookContainer::Install() {
-    REL::Relocation<std::uintptr_t> target{REL::ID(51149), 0x18E};
+    REL::Relocation<std::uintptr_t> target{REL::ID(50220), 0x18E};                              // 14085FED0
     stl::write_thunk_call<ReadBookContainer>(target.address());
 }
 

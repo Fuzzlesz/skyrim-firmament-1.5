@@ -91,7 +91,7 @@ RE::BSEventNotifyControl Philosophy::EventProcessor::ProcessEvent(
         static auto msgRef = RE::TESForm::LookupByEditorID<RE::BGSMessage>("FNS_LinguistMessageFail");
         RE::BSString msg;
         msgRef->GetDescription(msg, msgRef);
-        RE::DebugNotification(msg.c_str());
+        RE::SendHUDMessage::ShowHUDMessage(msg.c_str());
         linguistDaysPassed->value = gameDaysPassed->value + 0.05;
         logger::info("Restarting \"Linguist\" cooldown.");
         return RE::BSEventNotifyControl::kContinue;
@@ -104,7 +104,7 @@ RE::BSEventNotifyControl Philosophy::EventProcessor::ProcessEvent(
         static auto msgRef = RE::TESForm::LookupByEditorID<RE::BGSMessage>("FNS_LinguistMessageSuccess");
         RE::BSString msg;
         msgRef->GetDescription(msg, msgRef);
-        RE::DebugNotification(msg.c_str());
+        RE::SendHUDMessage::ShowHUDMessage(msg.c_str());
     }
 
     return RE::BSEventNotifyControl::kContinue;
@@ -156,7 +156,7 @@ void Philosophy::PhilosophyProcessBookXP(RE::TESObjectBOOK* book) {
     float skillXP = book->GetGoldValue() + 50;
     float clampedXP = std::clamp(skillXP, 0.0f, 100.0f);
     if (const auto customSkills = GetCustomSkillsInterface()) {
-        float potionBonus = RE::PlayerCharacter::GetSingleton()->AsActorValueOwner()->GetActorValue(
+        float potionBonus = RE::PlayerCharacter::GetSingleton()->GetActorValue(
             LookupActorValueByName("PhilosophyPotions"));
         logger::info("Philosophy enchantment bonus: {}.", potionBonus);
         clampedXP *= 1 + (potionBonus / 100.0f);
@@ -251,7 +251,7 @@ void Philosophy::LuckyHand() {
         std::string msgStrBegin = msgBegin.c_str();
         std::string msgStrEnd = msgEnd.c_str();
         msgFull.append(msgStrBegin).append(scroll->GetName()).append(msgStrEnd);
-        RE::DebugNotification(msgFull.c_str());
+        RE::SendHUDMessage::ShowHUDMessage(msgFull.c_str());
     }
 }
 
@@ -276,7 +276,7 @@ RE::ScrollItem* Philosophy::ProcessScrollsList(RE::TESLevItem* scrollsLeveledLis
 
 void Philosophy::ApplyMonkBonus() {
     auto* player = RE::PlayerCharacter::GetSingleton();
-    auto* activeEffects = player->AsMagicTarget()->GetActiveEffectList();
+    auto* activeEffects = player->GetActiveEffectList();
     if (activeEffects) {
         for (auto activeEffect : *activeEffects) {
             if (!activeEffect || !activeEffect->effect || !activeEffect->effect->baseEffect) continue;
@@ -385,6 +385,6 @@ void Philosophy::UpdateErudite(bool fromEvent) {
     }
     int pointsToGive = bonusPoints - eruditeGlobal->value;
     eruditeGlobal->value = bonusPoints;
-    player->GetPlayerRuntimeData().perkCount += pointsToGive;
+    player->perkCount += pointsToGive;
     logger::info("[Erudite] Player read {} books, +{} perk points (total received {}).", books, pointsToGive, bonusPoints);
 }

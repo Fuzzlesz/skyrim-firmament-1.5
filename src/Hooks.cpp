@@ -28,7 +28,7 @@ void SharedHooks::InstallHooks() {
 void SharedHooks::Update(RE::PlayerCharacter* player, float delta) {
     _Update(player, delta);
 
-    if (player->IsOnMount() && player->AsActorState()->IsSprinting()) {
+    if (player->IsOnMount() && player->IsSprinting()) {
         logger::trace("Updating while player is on galoping mount.");
         if (const auto customSkills = GetCustomSkillsInterface()) {
             customSkills->AdvanceSkill("Horseman", delta);
@@ -56,7 +56,7 @@ void SharedHooks::Update(RE::PlayerCharacter* player, float delta) {
     }
 
     if (Exploration::initializedCachedValues) {
-        auto explorationBonus = player->AsActorValueOwner()->GetActorValue(LookupActorValueByName("ExplorationPotions"));
+        auto explorationBonus = player->GetActorValue(LookupActorValueByName("ExplorationPotions"));
 
         auto exhaustionNeedRate = RE::TESForm::LookupByEditorID<RE::TESGlobal>("Survival_ExhaustionNeedRate");
         auto hungerNeedRate = RE::TESForm::LookupByEditorID<RE::TESGlobal>("Survival_HungerNeedRate");

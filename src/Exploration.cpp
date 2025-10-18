@@ -113,7 +113,7 @@ RE::BSEventNotifyControl Exploration::EventProcessor::ProcessEvent(
                 static auto msgRef = RE::TESForm::LookupByEditorID<RE::BGSMessage>("FNS_LayOfTheLandMessage");
                 RE::BSString msg;
                 msgRef->GetDescription(msg, msgRef);
-                RE::DebugNotification(msg.c_str());
+                RE::SendHUDMessage::ShowHUDMessage(msg.c_str());
             }
         } else if (!event->opening) {
             survivalEnabled->value = originalSurvivalEnabled;
@@ -226,8 +226,8 @@ RE::BSEventNotifyControl Exploration::EventProcessor::ProcessEvent(const RE::TES
         return RE::BSEventNotifyControl::kContinue;
     }
 
-    if (player->AsActorState()->GetWeaponState() == RE::WEAPON_STATE::kDrawing ||
-        player->AsActorState()->GetWeaponState() == RE::WEAPON_STATE::kDrawn) {
+    if (player->GetWeaponState() == RE::WEAPON_STATE::kDrawing ||
+        player->GetWeaponState() == RE::WEAPON_STATE::kDrawn) {
         logger::trace("[Wanderer's Peace] Player has unsheathed weapons.");
         return RE::BSEventNotifyControl::kContinue;
     }
@@ -246,20 +246,20 @@ RE::BSEventNotifyControl Exploration::EventProcessor::ProcessEvent(const RE::TES
         static auto msgRef = RE::TESForm::LookupByEditorID<RE::BGSMessage>("FNS_WanderersPeaceMessageFail");
         RE::BSString msg;
         msgRef->GetDescription(msg, msgRef);
-        RE::DebugNotification(msg.c_str());
+        RE::SendHUDMessage::ShowHUDMessage(msg.c_str());
         peaceDaysPassed->value = gameDaysPassed->value + 0.05;
-        logger::info("[Wanderer's Peace] Restarting \"Wanderer’s Peace\" cooldown.");
+        logger::info("[Wanderer's Peace] Restarting \"Wandererâ€™s Peace\" cooldown.");
         return RE::BSEventNotifyControl::kContinue;
     }
     logger::info("[Wanderer's Peace] Successful dice roll!");
 
     if (auto caster = player->GetMagicCaster(RE::MagicSystem::CastingSource::kInstant); caster) {
-        logger::info("[Wanderer's Peace] Casting Wanderer’s Peace spell.");
+        logger::info("[Wanderer's Peace] Casting Wandererâ€™s Peace spell.");
         caster->CastSpellImmediate(calmSpell, false, player, 1.0f, false, 0.0f, player);
         static auto msgRef = RE::TESForm::LookupByEditorID<RE::BGSMessage>("FNS_WanderersPeaceMessageSuccess");
         RE::BSString msg;
         msgRef->GetDescription(msg, msgRef);
-        RE::DebugNotification(msg.c_str());
+        RE::SendHUDMessage::ShowHUDMessage(msg.c_str());
     }
 
     return RE::BSEventNotifyControl::kContinue;
@@ -284,9 +284,9 @@ void Exploration::UpdateCartographer(bool fromEvent) {
         auto cartographerEffect = RE::TESForm::LookupByEditorID<RE::EffectSetting>("FNS_EXP_CartographerCarryWeight");
         bool needUpdate = true;
         if (player->HasPerk(cartographerPerk)) {
-            if (player->AsMagicTarget()->HasMagicEffect(cartographerEffect)) {
+            if (player->HasMagicEffect(cartographerEffect)) {
                 logger::info("[Cartographer] Player already has MGEF.");
-                auto* activeEffects = player->AsMagicTarget()->GetActiveEffectList();
+                auto* activeEffects = player->GetActiveEffectList();
                 if (activeEffects) {
                     for (auto activeEffect : *activeEffects) {
                         if (!activeEffect || !activeEffect->effect || !activeEffect->effect->baseEffect) continue;
@@ -328,7 +328,7 @@ void Exploration::PilgrimClearSkies() {
                 static auto msgRef = RE::TESForm::LookupByEditorID<RE::BGSMessage>("FNS_PilgrimMessage");
                 RE::BSString msg;
                 msgRef->GetDescription(msg, msgRef);
-                RE::DebugNotification(msg.c_str());
+                RE::SendHUDMessage::ShowHUDMessage(msg.c_str());
                 caster->CastSpellImmediate(pilgrimSpell, false, player, 1.0f, false, 0.0f, player);
             }
         }
@@ -345,7 +345,7 @@ void Exploration::DiscoverRandomLocation() {
         RE::BSString msg;
         msgRef->GetDescription(msg, msgRef);
         std::string msgStr = msg.c_str();
-        RE::DebugNotification(msgStr.c_str());
+        RE::SendHUDMessage::ShowHUDMessage(msgStr.c_str());
         return;
     }
 
@@ -358,14 +358,14 @@ void Exploration::DiscoverRandomLocation() {
         auto locName = extraMapMarker->mapData->locationName.GetFullName();
         logger::info("[Wayfarer] Random undiscovered location: {}", locName);
         extraMapMarker->mapData->flags.set(RE::MapMarkerData::Flag::kVisible, RE::MapMarkerData::Flag::kCanTravelTo,
-                                           RE::MapMarkerData::Flag::kDiscovered);
+                                           RE::MapMarkerData::Flag::kShowAllHidden);
         randomLoc->AddChange(RE::TESObjectREFR::ChangeFlags::kGameOnlyExtra);
         static auto msgRef = RE::TESForm::LookupByEditorID<RE::BGSMessage>("FNS_WayfarerMessage");
         RE::BSString msg;
         msgRef->GetDescription(msg, msgRef);
         std::string msgStr = msg.c_str();
         msgStr.append(locName);
-        RE::DebugNotification(msgStr.c_str());
+        RE::SendHUDMessage::ShowHUDMessage(msgStr.c_str());
     } else {
         logger::warn("[Wayfarer] No valid ExtraMapMarker found on random location.");
     }
@@ -427,7 +427,7 @@ void Exploration::UpdateCamperWellRested() {
         static auto msgRef = RE::TESForm::LookupByEditorID<RE::BGSMessage>("WellRestedMessage");
         RE::BSString msg;
         msgRef->GetDescription(msg, msgRef);
-        RE::DebugNotification(msg.c_str());
+        RE::SendHUDMessage::ShowHUDMessage(msg.c_str());
     }
 }
 

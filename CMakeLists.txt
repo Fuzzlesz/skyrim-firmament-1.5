@@ -173,7 +173,8 @@ target_compile_definitions(
 target_include_directories(
 	${PROJECT_NAME}
 	PRIVATE
-		${CMAKE_CURRENT_BINARY_DIR}/include
+		${CMAKE_CURRENT_SOURCE_DIR}/data
+		${CMAKE_CURRENT_SOURCE_DIR}/include
 		${CMAKE_CURRENT_SOURCE_DIR}/src
 		${CommonLibPath}/x64/Release
 		${CLIB_UTIL_INCLUDE_DIRS}

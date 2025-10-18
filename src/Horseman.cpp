@@ -68,8 +68,8 @@ RE::BSEventNotifyControl Horseman::EventProcessor::ProcessEvent(const RE::MenuOp
 void Horseman::InstallHooks() {
     auto& trampoline = SKSE::GetTrampoline();
 
-    REL::Relocation<uintptr_t> processhit_hook{RELOCATION_ID(37673, 38627)};
-    _ProcessHit = trampoline.write_call<5>(processhit_hook.address() + REL::Relocate(0x3C0, 0x4A8), ProcessHit);
+    REL::Relocation<uintptr_t> processhit_hook{REL::ID(37673)};
+	_ProcessHit = trampoline.write_call<5>(processhit_hook.address() + 0x3C0, ProcessHit);
 
     MoveSpeedPatch();
     SpeedMultModifiedPatch();
@@ -149,10 +149,10 @@ void Horseman::SpeedMultModifiedCallback(RE::Actor* a_actor, RE::ActorValue a_ac
 float Horseman::GetSpeedMult(const RE::Actor* a_actor) {
     float scale = _GetScale(a_actor);
     if (IsPlayersMount(a_actor)) {
-        float enchantBonus = RE::PlayerCharacter::GetSingleton()->AsActorValueOwner()->GetActorValue(
+        float enchantBonus = RE::PlayerCharacter::GetSingleton()->GetActorValue(
             LookupActorValueByName("HorsemanEnchantments"));
         logger::trace("Horseman enchantment/perk bonus: {}", enchantBonus);
-        float potionBonus = RE::PlayerCharacter::GetSingleton()->AsActorValueOwner()->GetActorValue(
+        float potionBonus = RE::PlayerCharacter::GetSingleton()->GetActorValue(
             LookupActorValueByName("HorsemanPotions"));
         logger::trace("Horseman potion bonus: {}", potionBonus);
 

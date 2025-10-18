@@ -7,10 +7,11 @@
 
 namespace logger = SKSE::log;
 
-void SetupLog() {
+void SetupLog()
+{
     auto logsFolder = SKSE::log::log_directory();
     if (!logsFolder) SKSE::stl::report_and_fail("SKSE log_directory not provided, logs disabled.");
-    auto pluginName = SKSE::PluginDeclaration::GetSingleton()->GetName();
+    auto pluginName = "Firmament";
     auto logFilePath = *logsFolder / std::format("{}.log", pluginName);
     auto fileLoggerPtr = std::make_shared<spdlog::sinks::basic_file_sink_mt>(logFilePath.string(), true);
     auto loggerPtr = std::make_shared<spdlog::logger>("log", std::move(fileLoggerPtr));
@@ -32,7 +33,7 @@ RE::ActorValue LookupActorValueByName(const char* av_name) {
 std::int32_t QueryStat(const char* name) {
     std::int32_t result[4] = {0, 0, 0, 0};
     using type = bool (*)(RE::BSFixedString, std::int32_t*);
-    static REL::Relocation<type> func{REL::VariantID(16120, 16362, 0x2094F0)};
+    static REL::Relocation<type> func{REL::ID(16120)};
     return func(name, result) ? result[0] : 0;
 }
 
@@ -58,10 +59,9 @@ RE::BSTArray<RE::ObjectRefHandle> GetUndiscoveredMapMarkers() {
             continue;
         }
 
-        auto* extraMapMarker = ref->extraList.GetByType<RE::ExtraMapMarker>();
-        if (extraMapMarker && extraMapMarker->mapData && ref->GetWorldspace()) {
-            if (IsMarkerInPlayerWorld(ref->GetWorldspace())) {
-                auto* extraMapMarker = ref->extraList.GetByType<RE::ExtraMapMarker>();
+    auto* extraMapMarker = ref->extraList.GetByType<RE::ExtraMapMarker>();
+		if (extraMapMarker && extraMapMarker->mapData && ref->GetWorldspace()) {
+			if (IsMarkerInPlayerWorld(ref->GetWorldspace())) {
                 const auto flags = extraMapMarker->mapData->flags;
                 if (!(flags & RE::MapMarkerData::Flag::kVisible)) {
                     logger::trace("UNDISCOVERED MARKER -- {}", extraMapMarker->mapData->locationName.GetFullName());
@@ -73,7 +73,6 @@ RE::BSTArray<RE::ObjectRefHandle> GetUndiscoveredMapMarkers() {
         }
     }
 
-    auto player = RE::PlayerCharacter::GetSingleton();
     logger::info("[Wayfarer] Found {} undiscovered map markers.", handles.size());
     return handles;
 }
@@ -83,7 +82,7 @@ bool HasEffect(RE::Actor* actor, RE::EffectSetting* effect) {
         return false;
     }
 
-    const auto activeEffects = actor->AsMagicTarget()->GetActiveEffectList();
+    const auto activeEffects = actor->GetActiveEffectList();
     if (!activeEffects) {
         return false;
     }
@@ -107,8 +106,8 @@ bool IsMarkerInPlayerWorld(RE::TESWorldSpace* a_refWorld) {
     auto player = RE::PlayerCharacter::GetSingleton();
     RE::TESWorldSpace* targetWorld;
     if (!player->GetWorldspace()) {
-        if (player->GetPlayerRuntimeData().cachedWorldSpace != nullptr) {
-            targetWorld = player->GetPlayerRuntimeData().cachedWorldSpace;
+        if (player->cachedWorldSpace != nullptr) {
+            targetWorld = player->cachedWorldSpace;
             logger::trace("Cached worldspace: {}", targetWorld->GetName());
         } else {
             if (!player->GetParentCell() || !a_refWorld->location) {
@@ -164,7 +163,7 @@ std::string GetPlayerRootWorldName() {
     auto player = RE::PlayerCharacter::GetSingleton();
     auto targetWorld = player->GetWorldspace();
     if (!targetWorld) {
-        targetWorld = player->GetPlayerRuntimeData().cachedWorldSpace;
+        targetWorld = player->cachedWorldSpace;
     }
     targetWorld = GetRootWorld(targetWorld);
     std::string worldName = targetWorld->GetName();

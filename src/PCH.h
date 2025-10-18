@@ -63,4 +63,6 @@ namespace util {
 
     template <class T>
     using istring_map = std::map<std::string, T, iless>;
+
+	#define DLLEXPORT __declspec(dllexport)
 }
